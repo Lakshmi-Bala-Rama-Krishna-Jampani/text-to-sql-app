@@ -13,6 +13,50 @@ genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
 
 model = genai.GenerativeModel("gemini-2.5-flash")
 
+# Function to initialize database if it doesn't exist
+def init_database():
+    """Create database and table with sample data if database doesn't exist"""
+    db_path = "student.db"
+    
+    # Check if database already exists
+    if os.path.exists(db_path):
+        return  # Database already exists, no need to recreate
+    
+    # Create database and table
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    
+    # Create table
+    table_info = """
+    CREATE TABLE IF NOT EXISTS STUDENT(
+        NAME VARCHAR(25), 
+        CLASS VARCHAR(25),
+        SECTION VARCHAR(25), 
+        MARKS INT
+    );
+    """
+    cursor.execute(table_info)
+    
+    # Insert sample records
+    sample_data = [
+        ("John", "10", "A", 90),
+        ("Jane", "10", "B", 85),
+        ("Jim", "10", "C", 80),
+        ("Jill", "10", "D", 75),
+        ("Jack", "10", "E", 70)
+    ]
+    
+    cursor.executemany(
+        "INSERT INTO STUDENT(NAME, CLASS, SECTION, MARKS) VALUES(?, ?, ?, ?)",
+        sample_data
+    )
+    
+    conn.commit()
+    conn.close()
+
+# Initialize database on app start
+init_database()
+
 # Function to extract and clean SQL query from response
 def extract_sql_query(text):
     """Extract SQL query from response, removing any explanatory text"""
